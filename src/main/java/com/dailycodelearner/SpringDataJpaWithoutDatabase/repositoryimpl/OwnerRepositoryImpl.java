@@ -7,7 +7,10 @@ import java.util.Optional;
 
 import com.dailycodelearner.SpringDataJpaWithoutDatabase.entity.Owner;
 import com.dailycodelearner.SpringDataJpaWithoutDatabase.repository.OwnerRepository;
+
 import jakarta.persistence.EntityManager;
+import jakarta.transaction.Transactional;
+import org.hibernate.Session;
 import org.springframework.stereotype.Repository;
 
 
@@ -30,27 +33,42 @@ public class OwnerRepositoryImpl implements OwnerRepository {
 
     @Override
     public void save(Owner owner) {
-        throw new UnsupportedOperationException("Adding new owner is not supported.");
+        Session unwrap = entityManager.unwrap(Session.class);
+        unwrap.persist(owner);
     }
 
     @Override
     public Optional<Owner> findById(int ownerId) {
-        throw new UnsupportedOperationException("Fetching owner by ownerId is not supported.");
+        Session unwrap = entityManager.unwrap(Session.class);
+        Owner owner = unwrap.find(Owner.class, ownerId);
+        return Optional.ofNullable(owner);
     }
 
+    @Transactional
     @Override
     public void updatePetDetails(int ownerId, String petName) {
-        throw new UnsupportedOperationException("Updating name of pet by ownerId is not supported.");
+        Session unwrap = entityManager.unwrap(Session.class);
+//        unwrap.getTransaction().begin();
+        Owner owner = unwrap.find(Owner.class, ownerId);
+        owner.getPet().setName(petName);
+//        unwrap.merge(owner);
+//        unwrap.getTransaction().commit();
+
     }
 
+    @Transactional
     @Override
     public void deleteById(int ownerId) {
-        throw new UnsupportedOperationException("Deleting owner by ownerId is not supported.");
+        Session unwrap = entityManager.unwrap(Session.class);
+        Owner owner=unwrap.find(Owner.class,ownerId);
+        unwrap.remove(owner);
     }
 
     @Override
     public List<Owner> findAll() {
-        throw new UnsupportedOperationException("Fetching all owners is not supported.");
+        Session unwrap = entityManager.unwrap(Session.class);
+        List<Owner> fromOwner = unwrap.createQuery("from Owner").list();
+        return fromOwner;
     }
 
 }

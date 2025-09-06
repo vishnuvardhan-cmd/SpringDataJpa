@@ -7,6 +7,7 @@ import java.util.Optional;
 import com.dailycodelearner.SpringDataJpaWithoutDatabase.entity.Pet;
 import com.dailycodelearner.SpringDataJpaWithoutDatabase.repository.PetRepository;
 import jakarta.persistence.EntityManager;
+import org.hibernate.Session;
 import org.springframework.stereotype.Repository;
 
 
@@ -26,7 +27,10 @@ public class PetRepositoryImpl implements PetRepository {
 
     @Override
     public Optional<Pet> findById(int petId) {
-        throw new UnsupportedOperationException("Fetching pet by petId is not supported.");
+      Session session= entityManager.unwrap(Session.class);
+        Pet pet = session.find(Pet.class, petId);
+        return Optional.ofNullable(pet);
+
     }
 
 }
