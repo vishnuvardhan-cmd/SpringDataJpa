@@ -2,26 +2,15 @@ package com.dailycodelearner.SpringDataJpaWithoutDatabase.repository;
 
 
 import com.dailycodelearner.SpringDataJpaWithoutDatabase.entity.Owner;
-
-import java.util.List;
-import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 
 
 /**
  * @author abhishekvermaa10
  */
-public interface OwnerRepository {
+public interface OwnerRepository extends JpaRepository<Owner,Integer> {
 
-    void save(Owner owner);
-
-    Optional<Owner> findById(int ownerId);
-
-    void updatePetDetails(int ownerId, String petName);
-
-    void deleteById(int ownerId);
-
-    List<Owner> findAll();
 
 }
 

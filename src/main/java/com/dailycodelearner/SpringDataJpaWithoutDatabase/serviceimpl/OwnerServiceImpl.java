@@ -48,10 +48,12 @@ public class OwnerServiceImpl implements OwnerService {
     @Override
     public void updatePetDetails(int ownerId, String petName) throws OwnerNotFoundException {
         Optional<Owner> optionalOwner = ownerRepository.findById(ownerId);
-        if (!optionalOwner.isPresent()) {
+        if (optionalOwner.isEmpty()) {
             throw new OwnerNotFoundException(String.format(ownerNotFound, ownerId));
         }
-        ownerRepository.updatePetDetails(ownerId, petName);
+        Owner owner = optionalOwner.get();
+        owner.getPet().setName(petName);
+        ownerRepository.save(owner);
     }
 
     @Override
