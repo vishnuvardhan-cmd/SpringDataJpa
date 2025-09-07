@@ -13,15 +13,12 @@ import java.util.List;
  */
 public interface OwnerService {
 
-    void saveOwner(OwnerDTO ownerDTO);
+
 
     OwnerDTO findOwner(int ownerId) throws OwnerNotFoundException;
 
-    void updatePetDetails(int ownerId, String petName) throws OwnerNotFoundException;
+    List<OwnerDTO> findAllOwnersByFirstNameInitials(String firstNameInitials);
 
-    void deleteOwner(int ownerId) throws OwnerNotFoundException;
-
-    List<OwnerDTO> findAllOwners();
-
+    OwnerDTO findOwnerByPetId(int petId) throws OwnerNotFoundException;
 }
 

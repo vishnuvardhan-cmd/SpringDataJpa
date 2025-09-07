@@ -31,13 +31,11 @@ public class OwnerServiceImpl implements OwnerService {
     @Value("${owner.not.found}")
     private String ownerNotFound;
 
+    @Value("${owner.pet.not.found}")
+    private String ownerPetNotFound;
+
     private final OwnerMapper ownerMapper;
 
-    @Override
-    public void saveOwner(OwnerDTO ownerDTO) {
-        Owner owner = ownerMapper.ownerDTOToOwner(ownerDTO);
-        ownerRepository.save(owner);
-    }
 
     @Override
     public OwnerDTO findOwner(int ownerId) throws OwnerNotFoundException {
@@ -46,30 +44,22 @@ public class OwnerServiceImpl implements OwnerService {
     }
 
     @Override
-    public void updatePetDetails(int ownerId, String petName) throws OwnerNotFoundException {
-        Optional<Owner> optionalOwner = ownerRepository.findById(ownerId);
-        if (optionalOwner.isEmpty()) {
-            throw new OwnerNotFoundException(String.format(ownerNotFound, ownerId));
-        }
-        Owner owner = optionalOwner.get();
-        owner.getPet().setName(petName);
-        ownerRepository.save(owner);
+    public List<OwnerDTO> findAllOwnersByFirstNameInitials(String firstNameInitials) {
+        List<OwnerDTO> ownerDTOList= ownerRepository.findByFirstNameStartsWith(firstNameInitials).
+                stream()
+                .map(ownerMapper::ownerToOwnerDTO)
+                .toList();
+        return ownerDTOList;
     }
 
     @Override
-    public void deleteOwner(int ownerId) throws OwnerNotFoundException {
-        Optional<Owner> optionalOwner = ownerRepository.findById(ownerId);
-        if (optionalOwner.isEmpty()) {
-            throw new OwnerNotFoundException(String.format(ownerNotFound, ownerId));
-        } else {
-            ownerRepository.deleteById(ownerId);
-        }
+    public OwnerDTO findOwnerByPetId(int petId) throws OwnerNotFoundException {
+       return ownerRepository.findByPet_Id(petId)
+                .map(ownerMapper::ownerToOwnerDTO)
+                .orElseThrow(()->new OwnerNotFoundException(String.format(ownerPetNotFound,petId)));
+
     }
 
-    @Override
-    public List<OwnerDTO> findAllOwners() {
-        return ownerRepository.findAll().stream().map(ownerMapper::ownerToOwnerDTO).toList();
-    }
 
 }
 

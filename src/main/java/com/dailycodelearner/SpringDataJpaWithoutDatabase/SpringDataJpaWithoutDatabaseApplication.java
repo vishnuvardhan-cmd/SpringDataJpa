@@ -36,40 +36,29 @@ public class SpringDataJpaWithoutDatabaseApplication implements CommandLineRunne
                 int menuOption = InputUtil.acceptMenuOption(scanner);
                 switch (menuOption) {
                     case 1:
-                        OwnerDTO ownerDTO = InputUtil.acceptOwnerDetailsToSave(scanner);
-                        PetDTO petDTO = InputUtil.acceptPetDetailsToSave(scanner);
-                        ownerDTO.setPetDTO(petDTO);
-                        ownerService.saveOwner(ownerDTO);
-                        System.out.println("Saved owner successfully.");
-                        break;
-                    case 2:
                         int ownerId = InputUtil.acceptOwnerIdToOperate(scanner);
-                        ownerDTO = ownerService.findOwner(ownerId);
+                        OwnerDTO ownerDTO = ownerService.findOwner(ownerId);
                         System.out.println(String.format("Found owner with ownerId %s.", ownerId));
                         System.out.println(ownerDTO);
                         break;
-                    case 3:
-                        ownerId = InputUtil.acceptOwnerIdToOperate(scanner);
-                        String petName = InputUtil.acceptPetDetailsToUpdate(scanner);
-                        ownerService.updatePetDetails(ownerId, petName);
-                        System.out.println(
-                                String.format("Updated petName to %s for owner with ownerId %s.", petName, ownerId));
-                        break;
-                    case 4:
-                        ownerId = InputUtil.acceptOwnerIdToOperate(scanner);
-                        ownerService.deleteOwner(ownerId);
-                        System.out.println(String.format("Deleted owner with ownerId %s.", ownerId));
-                        break;
-                    case 5:
-                        List<OwnerDTO> ownerDTOList = ownerService.findAllOwners();
-                        System.out.println(String.format("There are %s owners.", ownerDTOList.size()));
-                        ownerDTOList.forEach(System.out::println);
-                        break;
-                    case 6:
+                    case 2:
                         int petId = InputUtil.acceptPetIdToOperate(scanner);
-                        petDTO = petService.findPet(petId);
+                        PetDTO petDTO = petService.findPet(petId);
                         System.out.println(String.format("Found pet with petId %s.", petId));
                         System.out.println(petDTO);
+                        break;
+                    case 3:
+                        String firstName=InputUtil.acceptOwnerInitialsToOperate(scanner);
+                        List<OwnerDTO> ownerDTOList=ownerService.findAllOwnersByFirstNameInitials(firstName);
+                        System.out.println("There are "+ownerDTOList.size()+" owners whose name startswith "+
+                                firstName);
+                        ownerDTOList.forEach(System.out::println);
+                        break;
+                    case 4:
+                        petId = InputUtil.acceptPetIdToOperate(scanner);
+                        ownerDTO=ownerService.findOwnerByPetId(petId);
+                        System.out.println("Owner has been fetched successfully");
+                        System.out.println(ownerDTO);
                         break;
                     default:
                         System.out.println("Invalid option entered.");
