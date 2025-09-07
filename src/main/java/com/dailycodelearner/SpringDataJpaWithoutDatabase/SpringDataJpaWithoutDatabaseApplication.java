@@ -13,6 +13,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.PropertySource;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Scanner;
 
@@ -36,40 +37,52 @@ public class SpringDataJpaWithoutDatabaseApplication implements CommandLineRunne
                 int menuOption = InputUtil.acceptMenuOption(scanner);
                 switch (menuOption) {
                     case 1:
-                        OwnerDTO ownerDTO = InputUtil.acceptOwnerDetailsToSave(scanner);
-                        PetDTO petDTO = InputUtil.acceptPetDetailsToSave(scanner);
-                        ownerDTO.setPetDTO(petDTO);
-                        ownerService.saveOwner(ownerDTO);
-                        System.out.println("Saved owner successfully.");
-                        break;
-                    case 2:
                         int ownerId = InputUtil.acceptOwnerIdToOperate(scanner);
-                        ownerDTO = ownerService.findOwner(ownerId);
+                        OwnerDTO ownerDTO = ownerService.findOwner(ownerId);
                         System.out.println(String.format("Found owner with ownerId %s.", ownerId));
                         System.out.println(ownerDTO);
                         break;
+                    case 2:
+                        int petId = InputUtil.acceptPetIdToOperate(scanner);
+                        PetDTO petDTO = petService.findPet(petId);
+                        System.out.println(String.format("Found pet with petId %s.", petId));
+                        System.out.println(petDTO);
+                        break;
                     case 3:
-                        ownerId = InputUtil.acceptOwnerIdToOperate(scanner);
-                        String petName = InputUtil.acceptPetDetailsToUpdate(scanner);
-                        ownerService.updatePetDetails(ownerId, petName);
-                        System.out.println(
-                                String.format("Updated petName to %s for owner with ownerId %s.", petName, ownerId));
+                        String firstName=InputUtil.acceptOwnerInitialsToOperate(scanner);
+                        List<OwnerDTO> ownerDTOList=ownerService.findAllOwnersByFirstNameInitials(firstName);
+                        System.out.println("There are "+ownerDTOList.size()+" owners whose name startswith "+
+                                firstName);
+                        ownerDTOList.forEach(System.out::println);
                         break;
                     case 4:
-                        ownerId = InputUtil.acceptOwnerIdToOperate(scanner);
-                        ownerService.deleteOwner(ownerId);
-                        System.out.println(String.format("Deleted owner with ownerId %s.", ownerId));
+                        petId = InputUtil.acceptPetIdToOperate(scanner);
+                        ownerDTO=ownerService.findOwnerByPetId(petId);
+                        System.out.println("Owner has been fetched successfully");
+                        System.out.println(ownerDTO);
                         break;
                     case 5:
-                        List<OwnerDTO> ownerDTOList = ownerService.findAllOwners();
-                        System.out.println(String.format("There are %s owners.", ownerDTOList.size()));
+                        LocalDate startDate = InputUtil.acceptFromPetBirthDateToOperate(scanner);
+                        LocalDate endDate = InputUtil.acceptToPetBirthDateToOperate(scanner);
+                        ownerDTOList = ownerService.findByAllOwnersByPetDateOfBirthBetween(startDate, endDate);
+                        System.out.println(String.format("There are %s owners whose pets were born between %s and %s.",
+                                ownerDTOList.size(), startDate, endDate));
                         ownerDTOList.forEach(System.out::println);
                         break;
                     case 6:
-                        int petId = InputUtil.acceptPetIdToOperate(scanner);
-                        petDTO = petService.findPet(petId);
-                        System.out.println(String.format("Found pet with petId %s.", petId));
-                        System.out.println(petDTO);
+                        double averageAge = petService.findAverageAgeOfPet();
+                        System.out.println(String.format("Average age of pet is %s years.", averageAge));
+                        break;
+                    case 7:
+                        int pageNumber = InputUtil.acceptPageNumberToOperate(scanner);
+                        int pageSize = InputUtil.acceptPageSizeToOperate(scanner);
+                        List<Object[]> detailsList = ownerService
+                                .findIdAndFirstNameAndLastNameAndPetNameOfPaginatedOwners(pageNumber - 1, pageSize);
+                        System.out.println(
+                                String.format("Showing %s records on page number %s.", detailsList.size(), pageNumber));
+                        detailsList.forEach(details -> System.out
+                                .println(String.format("ownerId: %s, firstName: %s, lastName: %s, petName: %s", details[0],
+                                        details[1], details[2], details[3])));
                         break;
                     default:
                         System.out.println("Invalid option entered.");

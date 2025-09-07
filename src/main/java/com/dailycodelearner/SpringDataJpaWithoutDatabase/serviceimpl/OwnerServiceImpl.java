@@ -2,6 +2,7 @@ package com.dailycodelearner.SpringDataJpaWithoutDatabase.serviceimpl;
 
 
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,6 +13,8 @@ import com.dailycodelearner.SpringDataJpaWithoutDatabase.repository.OwnerReposit
 import com.dailycodelearner.SpringDataJpaWithoutDatabase.service.OwnerService;
 import com.dailycodelearner.SpringDataJpaWithoutDatabase.util.OwnerMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 
@@ -31,13 +34,11 @@ public class OwnerServiceImpl implements OwnerService {
     @Value("${owner.not.found}")
     private String ownerNotFound;
 
+    @Value("${owner.pet.not.found}")
+    private String ownerPetNotFound;
+
     private final OwnerMapper ownerMapper;
 
-    @Override
-    public void saveOwner(OwnerDTO ownerDTO) {
-        Owner owner = ownerMapper.ownerDTOToOwner(ownerDTO);
-        ownerRepository.save(owner);
-    }
 
     @Override
     public OwnerDTO findOwner(int ownerId) throws OwnerNotFoundException {
@@ -46,30 +47,35 @@ public class OwnerServiceImpl implements OwnerService {
     }
 
     @Override
-    public void updatePetDetails(int ownerId, String petName) throws OwnerNotFoundException {
-        Optional<Owner> optionalOwner = ownerRepository.findById(ownerId);
-        if (optionalOwner.isEmpty()) {
-            throw new OwnerNotFoundException(String.format(ownerNotFound, ownerId));
-        }
-        Owner owner = optionalOwner.get();
-        owner.getPet().setName(petName);
-        ownerRepository.save(owner);
+    public List<OwnerDTO> findAllOwnersByFirstNameInitials(String firstNameInitials) {
+        return ownerRepository.findByFirstNameStartsWith(firstNameInitials)
+                .stream()
+                .map(ownerMapper::ownerToOwnerDTO)
+                .toList();
     }
 
     @Override
-    public void deleteOwner(int ownerId) throws OwnerNotFoundException {
-        Optional<Owner> optionalOwner = ownerRepository.findById(ownerId);
-        if (optionalOwner.isEmpty()) {
-            throw new OwnerNotFoundException(String.format(ownerNotFound, ownerId));
-        } else {
-            ownerRepository.deleteById(ownerId);
-        }
+    public OwnerDTO findOwnerByPetId(int petId) throws OwnerNotFoundException {
+        return ownerRepository.findOwnerByPetId(petId)
+                .map(ownerMapper::ownerToOwnerDTO)
+                .orElseThrow(()-> new OwnerNotFoundException(String.format(ownerPetNotFound, petId)));
     }
 
     @Override
-    public List<OwnerDTO> findAllOwners() {
-        return ownerRepository.findAll().stream().map(ownerMapper::ownerToOwnerDTO).toList();
+    public List<OwnerDTO> findByAllOwnersByPetDateOfBirthBetween(LocalDate startDate, LocalDate endDate) {
+        return ownerRepository.findAllOwnersByPetDateOfBirthRange(startDate,endDate)
+                .stream()
+                .map(ownerMapper::ownerToOwnerDTO)
+                .toList();
     }
+
+    @Override
+    public List<Object[]> findIdAndFirstNameAndLastNameAndPetNameOfPaginatedOwners(int pageNumber
+    ,int numberOfRecordsPerPage) {
+        Pageable pageable = PageRequest.of(pageNumber-1, numberOfRecordsPerPage);
+        return ownerRepository.findIdAndFirstNameAndLastNameAndPetName(pageable);
+    }
+
 
 }
 

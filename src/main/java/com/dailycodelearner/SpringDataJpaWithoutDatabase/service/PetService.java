@@ -11,4 +11,6 @@ public interface PetService {
 
     PetDTO findPet(int petId) throws PetNotFoundException;
 
+    Double findAverageAgeOfPet();
+
 }

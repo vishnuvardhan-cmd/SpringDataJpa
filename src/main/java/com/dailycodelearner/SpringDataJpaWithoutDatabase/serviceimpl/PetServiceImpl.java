@@ -33,4 +33,9 @@ public class PetServiceImpl implements PetService {
                 .orElseThrow(() -> new PetNotFoundException(String.format(petNotFound, petId)));
     }
 
+    @Override
+    public Double findAverageAgeOfPet() {
+        return petRepository.findAverageAgeOfPet().orElse(0.0);
+    }
+
 }
